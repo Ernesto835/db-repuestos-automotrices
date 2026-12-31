@@ -1,15 +1,4 @@
--- ============================================================================
--- BASE DE DATOS: db_repuestos_automotrices
--- SCRIPT 2: FUNCIONES, PROCEDIMIENTOS ALMACENADOS Y TRIGGERS
--- Motor: PostgreSQL 17 (esquema public)
--- NOTA: Ejecutar después de 01_creacion_tablas_y_datos.sql
--- ============================================================================
-
-SET client_encoding = 'UTF8';
-SET standard_conforming_strings = on;
-
-
--- --- FUNCIONES ALMACENADAS Y FUNCIONES DE TRIGGER ---
+-- Funciones
 
 CREATE FUNCTION public.fn_sgc_calcular_saldo_pendiente(input_id_venta uuid) RETURNS numeric
     LANGUAGE plpgsql
@@ -51,8 +40,6 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION public.fn_sgc_calcular_saldo_pendiente(input_id_venta uuid) IS 'Calcula el saldo pendiente de pago de una venta restando los pagos en estado CONFIRMADO al total de la venta.';
-
 CREATE FUNCTION public.fn_sgc_calcular_total_compra(input_id_compra uuid) RETURNS numeric
     LANGUAGE plpgsql
     AS $$
@@ -79,8 +66,6 @@ BEGIN
     RETURN value_total;
 END;
 $$;
-
-COMMENT ON FUNCTION public.fn_sgc_calcular_total_compra(input_id_compra uuid) IS 'Calcula el valor total de una compra sumando el subtotal de todos sus detalles.';
 
 CREATE FUNCTION public.fn_sgc_calcular_total_venta(input_id_venta uuid) RETURNS numeric
     LANGUAGE plpgsql
@@ -109,8 +94,6 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION public.fn_sgc_calcular_total_venta(input_id_venta uuid) IS 'Calcula el valor total de una venta sumando el subtotal de todos sus detalles.';
-
 CREATE FUNCTION public.fn_sgc_consultar_stock_producto(input_id_producto uuid) RETURNS integer
     LANGUAGE plpgsql
     AS $$
@@ -133,8 +116,6 @@ BEGIN
     RETURN value_stock;
 END;
 $$;
-
-COMMENT ON FUNCTION public.fn_sgc_consultar_stock_producto(input_id_producto uuid) IS 'Retorna la cantidad de unidades disponibles en inventario para un producto dado.';
 
 CREATE FUNCTION public.fn_trg_sgc_compra_cambio_estado_stock() RETURNS trigger
     LANGUAGE plpgsql
@@ -505,42 +486,6 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION public.fn_trg_sgc_venta_auditoria() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-    IF TG_OP = 'INSERT' THEN
-        INSERT INTO public.sgc_tbl_auditoria_venta (
-            id_venta, operacion, usuario_bd, datos_anteriores, datos_nuevos
-        )
-        VALUES (
-            NEW.id_venta, 'INSERT', CURRENT_USER, NULL, TO_JSONB(NEW)
-        );
-        RETURN NEW;
-
-    ELSIF TG_OP = 'UPDATE' THEN
-        INSERT INTO public.sgc_tbl_auditoria_venta (
-            id_venta, operacion, usuario_bd, datos_anteriores, datos_nuevos
-        )
-        VALUES (
-            NEW.id_venta, 'UPDATE', CURRENT_USER, TO_JSONB(OLD), TO_JSONB(NEW)
-        );
-        RETURN NEW;
-
-    ELSIF TG_OP = 'DELETE' THEN
-        INSERT INTO public.sgc_tbl_auditoria_venta (
-            id_venta, operacion, usuario_bd, datos_anteriores, datos_nuevos
-        )
-        VALUES (
-            OLD.id_venta, 'DELETE', CURRENT_USER, TO_JSONB(OLD), NULL
-        );
-        RETURN OLD;
-    END IF;
-
-    RETURN NULL;
-END;
-$$;
-
 CREATE FUNCTION public.fn_trg_sgc_venta_cambio_estado_stock() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -588,7 +533,7 @@ BEGIN
 END;
 $$;
 
--- --- PROCEDIMIENTOS ALMACENADOS ---
+-- Procedimientos almacenados
 
 CREATE PROCEDURE public.proc_sgc_registrar_compra(IN input_id_proveedor uuid, IN input_id_empleado uuid, IN input_numero_factura character varying, IN input_detalle_compra jsonb)
     LANGUAGE plpgsql
@@ -792,8 +737,6 @@ BEGIN
 END;
 $$;
 
-COMMENT ON PROCEDURE public.proc_sgc_registrar_pago(IN input_id_venta uuid, IN input_monto numeric, IN input_metodo_pago character varying, IN input_referencia character varying, IN input_estado character varying) IS 'Registra un pago asociado a una venta validando existencia, estado de la venta, monto y saldo pendiente.';
-
 CREATE PROCEDURE public.proc_sgc_registrar_venta(IN input_id_cliente uuid, IN input_id_empleado uuid, IN input_numero_factura character varying, IN input_detalle_venta jsonb, IN input_estado character varying DEFAULT 'COMPLETADA'::character varying)
     LANGUAGE plpgsql
     AS $$
@@ -934,9 +877,7 @@ BEGIN
 END;
 $$;
 
-COMMENT ON PROCEDURE public.proc_sgc_registrar_venta(IN input_id_cliente uuid, IN input_id_empleado uuid, IN input_numero_factura character varying, IN input_detalle_venta jsonb, IN input_estado character varying) IS 'Registra una venta con su detalle en formato JSONB, validando cliente, empleado, factura, productos, precios y stock.';
-
--- --- DISPARADORES (TRIGGERS) ---
+-- Triggers
 
 CREATE TRIGGER trg_sgc_compra_cambio_estado_stock AFTER UPDATE OF estado ON public.sgc_tbl_compra FOR EACH ROW EXECUTE FUNCTION public.fn_trg_sgc_compra_cambio_estado_stock();
 
@@ -950,6 +891,18 @@ CREATE TRIGGER trg_sgc_detalleventa_total AFTER INSERT OR DELETE OR UPDATE ON pu
 
 CREATE TRIGGER trg_sgc_pago_validar_saldo BEFORE INSERT OR UPDATE ON public.sgc_tbl_pago FOR EACH ROW EXECUTE FUNCTION public.fn_trg_sgc_pago_validar_saldo();
 
-CREATE TRIGGER trg_sgc_venta_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.sgc_tbl_venta FOR EACH ROW EXECUTE FUNCTION public.fn_trg_sgc_venta_auditoria();
-
 CREATE TRIGGER trg_sgc_venta_cambio_estado_stock AFTER UPDATE OF estado ON public.sgc_tbl_venta FOR EACH ROW EXECUTE FUNCTION public.fn_trg_sgc_venta_cambio_estado_stock();
+
+-- Comentarios
+
+COMMENT ON FUNCTION public.fn_sgc_calcular_saldo_pendiente(input_id_venta uuid) IS 'Calcula el saldo pendiente de pago de una venta restando los pagos en estado CONFIRMADO al total de la venta.';
+
+COMMENT ON FUNCTION public.fn_sgc_calcular_total_compra(input_id_compra uuid) IS 'Calcula el valor total de una compra sumando el subtotal de todos sus detalles.';
+
+COMMENT ON FUNCTION public.fn_sgc_calcular_total_venta(input_id_venta uuid) IS 'Calcula el valor total de una venta sumando el subtotal de todos sus detalles.';
+
+COMMENT ON FUNCTION public.fn_sgc_consultar_stock_producto(input_id_producto uuid) IS 'Retorna la cantidad de unidades disponibles en inventario para un producto dado.';
+
+COMMENT ON PROCEDURE public.proc_sgc_registrar_pago(IN input_id_venta uuid, IN input_monto numeric, IN input_metodo_pago character varying, IN input_referencia character varying, IN input_estado character varying) IS 'Registra un pago asociado a una venta validando existencia, estado de la venta, monto y saldo pendiente.';
+
+COMMENT ON PROCEDURE public.proc_sgc_registrar_venta(IN input_id_cliente uuid, IN input_id_empleado uuid, IN input_numero_factura character varying, IN input_detalle_venta jsonb, IN input_estado character varying) IS 'Registra una venta con su detalle en formato JSONB, validando cliente, empleado, factura, productos, precios y stock.';

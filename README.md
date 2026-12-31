@@ -7,9 +7,9 @@ Repositorio técnico de la evaluación sobre diseño e implementación de bases 
 ```text
 db-repuestos-automotrices/
 ├── sql/
-│   ├── 01_creacion_tablas_y_datos.sql        # Creación de extensión, tablas, PK, FK, UNIQUE, CHECK, comentarios e INSERTs
-│   ├── 02_funciones_procedimientos_triggers.sql # Funciones, procedimientos almacenados y triggers
-│   └── 03_pruebas_reglas_negocio.sql         # Pruebas verificadas (operación válida e inválida con ROLLBACK)
+│   ├── 01_creacion_tablas_y_datos.sql        # Extensión, 10 tablas, claves, comentarios e INSERTs
+│   ├── 02_funciones_procedimientos_triggers.sql # Funciones, procedimientos, triggers y comentarios
+│   └── 03_pruebas_reglas_negocio.sql         # Pruebas de función, compra válida e inválida (ROLLBACK)
 ├── diagramas/
 │   ├── INSTRUCCIONES_ERD.md                  # Pasos para exportar los diagramas desde DBeaver y pgAdmin
 │   ├── erd_dbeaver.png                       # Diagrama ERD exportado desde DBeaver
@@ -20,7 +20,7 @@ db-repuestos-automotrices/
 
 ## Modelo de datos (Parte 1)
 
-Se implementan las 10 entidades solicitadas en `public`, más una tabla adicional de auditoría:
+Se implementan exactamente las 10 entidades solicitadas en `public`:
 
 | N.º | Entidad | Tabla PostgreSQL | Restricciones clave |
 |---:|---|---|---|
@@ -34,7 +34,6 @@ Se implementan las 10 entidades solicitadas en `public`, más una tabla adiciona
 | 8 | Venta | `sgc_tbl_venta` | `PK(id_venta)`, `FK(id_cliente, id_empleado)`, `CHECK(total >= 0, estado IN ('PENDIENTE','COMPLETADA','ANULADA'))` |
 | 9 | Detalle de venta | `sgc_tbl_detalleventa` | `PK(id_det_venta)`, `FK(id_venta, id_producto)`, `UNIQUE(id_venta, id_producto)`, `CHECK(cantidad > 0, precio_unitario > 0)` |
 | 10 | Pago | `sgc_tbl_pago` | `PK(id_pago)`, `FK(id_venta)`, `CHECK(monto > 0, estado IN ('PENDIENTE','CONFIRMADO','ANULADO'))` |
-| Extra | Auditoría de ventas | `sgc_tbl_auditoria_venta` | `PK(id_auditoria)`, `CHECK(operacion IN ('INSERT','UPDATE','DELETE'))` |
 
 ### Catálogo de ejemplo (repuestos automotrices)
 
@@ -62,10 +61,9 @@ Se implementan las 10 entidades solicitadas en `public`, más una tabla adiciona
 
 ## Objetos complementarios existentes
 
-Además de los objetos obligatorios de compras, `db_repuestos_automotrices` incluye funciones, procedimientos y triggers para el flujo comercial completo:
+Además de los objetos obligatorios de compras, `db_repuestos_automotrices` incluye funciones, procedimientos y triggers para ventas, inventario y pagos:
 - Ventas: `fn_sgc_calcular_total_venta`, `proc_sgc_registrar_venta`, `trg_sgc_detalleventa_stock`, `trg_sgc_detalleventa_total`, `trg_sgc_venta_cambio_estado_stock`.
 - Inventario y pagos: `fn_sgc_consultar_stock_producto`, `fn_sgc_calcular_saldo_pendiente`, `proc_sgc_registrar_pago`, `trg_sgc_pago_validar_saldo`.
-- Auditoría: `trg_sgc_venta_auditoria` sobre `sgc_tbl_auditoria_venta`.
 
 ## Pruebas realizadas (`sql/03_pruebas_reglas_negocio.sql`)
 
