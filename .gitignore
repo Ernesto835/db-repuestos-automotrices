@@ -1,0 +1,4 @@
+# Respaldos locales previos (contienen datos anteriores antes de la adaptación)
+respaldo/
+*.backup
+.env
