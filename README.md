@@ -7,9 +7,9 @@ Repositorio técnico de la evaluación sobre diseño e implementación de bases 
 ```text
 db-repuestos-automotrices/
 ├── sql/
-│   ├── 00_adaptar_datos_repuestos.sql        # Migración de datos de ejemplo al dominio automotriz
-│   ├── 01_db_repuestos_automotrices_completo.sql  # Dump completo (tablas, restricciones, funciones, procedimientos, triggers y datos)
-│   └── 02_pruebas_reglas_negocio.sql         # Pruebas verificadas (operación válida e inválida con ROLLBACK)
+│   ├── 01_creacion_tablas_y_datos.sql        # Creación de extensión, tablas, PK, FK, UNIQUE, CHECK, comentarios e INSERTs
+│   ├── 02_funciones_procedimientos_triggers.sql # Funciones, procedimientos almacenados y triggers
+│   └── 03_pruebas_reglas_negocio.sql         # Pruebas verificadas (operación válida e inválida con ROLLBACK)
 ├── diagramas/
 │   ├── INSTRUCCIONES_ERD.md                  # Pasos para exportar los diagramas desde DBeaver y pgAdmin
 │   ├── erd_dbeaver.png                       # Diagrama ERD exportado desde DBeaver
@@ -67,7 +67,7 @@ Además de los objetos obligatorios de compras, `db_repuestos_automotrices` incl
 - Inventario y pagos: `fn_sgc_consultar_stock_producto`, `fn_sgc_calcular_saldo_pendiente`, `proc_sgc_registrar_pago`, `trg_sgc_pago_validar_saldo`.
 - Auditoría: `trg_sgc_venta_auditoria` sobre `sgc_tbl_auditoria_venta`.
 
-## Pruebas realizadas (`sql/02_pruebas_reglas_negocio.sql`)
+## Pruebas realizadas (`sql/03_pruebas_reglas_negocio.sql`)
 
 Resultados verificados sobre `db_repuestos_automotrices`:
 
@@ -84,10 +84,15 @@ Resultados verificados sobre `db_repuestos_automotrices`:
   - Se verificó `0` filas en `sgc_tbl_compra` para `001-001-00001002` y el stock de `FIL-001` permaneció sin cambios (`100`).
 - **Validaciones adicionales:** cantidad `0` (`001-001-00001003`) y factura duplicada (`001-001-00001001`) rechazadas correctamente.
 
-## Restauración del script completo
+## Ejecución de los scripts SQL
+
+Ejecutar en orden sobre una base de datos PostgreSQL 17 llamada `db_repuestos_automotrices`:
 
 ```bash
-psql -U postgres -d db_repuestos_automotrices -f sql/01_db_repuestos_automotrices_completo.sql
+psql -U postgres -d db_repuestos_automotrices -f sql/01_creacion_tablas_y_datos.sql
+psql -U postgres -d db_repuestos_automotrices -f sql/02_funciones_procedimientos_triggers.sql
+# Opcional (pruebas bloque por bloque en pgAdmin o psql):
+psql -U postgres -d db_repuestos_automotrices -f sql/03_pruebas_reglas_negocio.sql
 ```
 
 *(Nota: la base de datos `db_repuestos_automotrices` debe existir previamente. Nunca incluir credenciales en el repositorio.)*
