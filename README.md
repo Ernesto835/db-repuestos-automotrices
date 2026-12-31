@@ -55,15 +55,8 @@ Se implementan exactamente las 10 entidades solicitadas en `public`:
 3. **Trigger 1 — `trg_sgc_detallecompra_stock` (`BEFORE INSERT/UPDATE/DELETE` en `sgc_tbl_detallecompra`)**
    - Invoca `fn_trg_sgc_detallecompra_stock()`.
    - Cuando la compra asociada tiene estado `'COMPLETADA'`, incrementa el stock al insertar detalles, ajusta la diferencia neta al actualizar y descuenta al eliminar (validando que el stock no quede negativo).
-   - Complementado por `trg_sgc_compra_cambio_estado_stock` (`AFTER UPDATE` en `sgc_tbl_compra`) para reflejar transiciones de estado.
 4. **Trigger 2 — `trg_sgc_detallecompra_total` (`AFTER INSERT/UPDATE/DELETE` en `sgc_tbl_detallecompra`)**
    - Invoca `fn_trg_sgc_detallecompra_total()`, que recalcula y actualiza `sgc_tbl_compra.total` utilizando `fn_sgc_calcular_total_compra`.
-
-## Objetos complementarios existentes
-
-Además de los objetos obligatorios de compras, `db_repuestos_automotrices` incluye funciones, procedimientos y triggers para ventas, inventario y pagos:
-- Ventas: `fn_sgc_calcular_total_venta`, `proc_sgc_registrar_venta`, `trg_sgc_detalleventa_stock`, `trg_sgc_detalleventa_total`, `trg_sgc_venta_cambio_estado_stock`.
-- Inventario y pagos: `fn_sgc_consultar_stock_producto`, `fn_sgc_calcular_saldo_pendiente`, `proc_sgc_registrar_pago`, `trg_sgc_pago_validar_saldo`.
 
 ## Pruebas realizadas (`sql/03_pruebas_reglas_negocio.sql`)
 
